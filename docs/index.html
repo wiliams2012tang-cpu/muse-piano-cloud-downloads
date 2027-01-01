@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silent Gaze No. 3 | Piano comparison</title>
+<style>
+  :root{color-scheme:light dark;font:17px system-ui,sans-serif}
+  body{max-width:55rem;margin:3rem auto;padding:0 1rem 2rem;line-height:1.55}
+  h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.1;margin-bottom:.5rem}
+  button,select{font:inherit;padding:.5rem;border-radius:.35rem}
+  button{cursor:pointer} .controls{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center}
+  select{max-width:100%} audio{width:100%;margin:1rem 0;display:block}
+  #current{font-weight:650;min-height:1.6em}.secondary{font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Silent Gaze No. 3</h1>
+<p>Compare each piano and room treatment with the same octave shimmer reverb. Every clip contains only the piece and lasts under one minute.</p>
+<div class="controls">
+<label for="track">Version</label>
+<select id="track">
+<optgroup label="Piano sources">
+<option value="Grand-dry">Salamander V3 · native SFZ</option>
+<option value="Head-dry">Headroom · Yamaha C3</option>
+<option value="Intimate-dry">Intimate · Yamaha C3 soft layer</option>
+<option value="KW-dry">Kawai Upright</option>
+<option value="YDP-dry">YDP Grand</option>
+<option value="Tim-dry">TimGM Piano 1</option>
+<option value="Sal-dry">Salamander · direct sampling baseline</option>
+</optgroup>
+<optgroup label="Room treatments">
+<option value="Sal-office">Measured small office</option>
+<option value="Sal-auditorium">Measured auditorium</option>
+<option value="Sal-model">Modeled concert hall</option>
+<option value="Sal-hall">Dragonfly Hall</option>
+<option value="Sal-hall-eq">Dragonfly Hall + EQ</option>
+</optgroup>
+</select>
+<button id="reference" aria-pressed="false">Reference</button>
+<button id="fantasy" aria-pressed="true">Fantasy reverb</button>
+</div>
+<audio controls preload="metadata" aria-label="Piano comparison player" id="player" src="listen/Grand-dry-fantasy.mp3"></audio>
+<p id="current" aria-live="polite">Salamander V3 · native SFZ — Fantasy reverb</p>
+<p class="secondary"><a id="download" href="listen/Grand-dry-fantasy.mp3" download>Download this MP3</a> · <a href="LISTENING.md">Listening worksheet</a></p>
+</main>
+<script>
+const track = document.getElementById('track');
+const player = document.getElementById('player');
+const reference = document.getElementById('reference');
+const fantasy = document.getElementById('fantasy');
+let mode = 'fantasy';
+let switchCount = 0;
+function setVersion(nextMode) {
+  const time = player.currentTime;
+  const request = ++switchCount;
+  mode = nextMode;
+  const path = 'listen/' + track.value + '-' + mode + '.mp3';
+  document.getElementById('download').href = path;
+  reference.setAttribute('aria-pressed', String(mode === 'reference'));
+  fantasy.setAttribute('aria-pressed', String(mode === 'fantasy'));
+  const label = mode === 'fantasy' ? 'Fantasy reverb' : 'Reference';
+  document.getElementById('current').textContent = track.selectedOptions[0].text + ' — ' + label;
+  if (player.getAttribute('src') !== path) {
+    player.addEventListener('loadedmetadata', function restoreTime() {
+      if (request === switchCount && Number.isFinite(time)) player.currentTime = Math.min(time, player.duration);
+    }, {once:true});
+    player.src = path;
+  }
+  player.play().catch(() => {});
+}
+reference.addEventListener('click', () => setVersion('reference'));
+fantasy.addEventListener('click', () => setVersion('fantasy'));
+track.addEventListener('change', () => setVersion(mode));
+</script>
+</body>
+</html>
