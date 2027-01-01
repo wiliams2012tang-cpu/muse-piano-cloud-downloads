@@ -1,0 +1,21 @@
+name: Publish piano test ZIP
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: piano-release-staging
+          persist-credentials: false
+      - shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat parts/part-* > Muse-Piano-Cloud.zip
+          printf '%s  %s\n' 'b52a7e26fb594a4f5a8a8b41439f36511a0cd1dfbdb095a9fb2df70d3ded9fc2' 'Muse-Piano-Cloud.zip' | sha256sum --check
+          gh release create v1.0.0 Muse-Piano-Cloud.zip --repo "$GITHUB_REPOSITORY" --target main --title 'Muse Agent Studio 钢琴云端测试包' --notes '完整 ZIP 包含中文技术报告、12 份无损试听、MIDI、MusicXML、复现脚本及实测结果。'
