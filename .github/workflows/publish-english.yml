@@ -18,4 +18,4 @@ jobs:
           set -euo pipefail
           cat parts/part-* > Muse-Piano-Cloud-EN.zip
           sha256sum --check SHA256SUMS
-          gh release create v1.1.0-en Muse-Piano-Cloud-EN.zip SHA256SUMS --repo "$GITHUB_REPOSITORY" --target main --title 'Muse Agent Studio Piano Cloud Test | English Rerun' --notes-file RELEASE.md
+          gh release create v1.1.0-en Muse-Piano-Cloud-EN.zip SHA256SUMS listen/*.mp3 --repo "$GITHUB_REPOSITORY" --target main --title 'Muse Agent Studio Piano Cloud Test | English Rerun' --notes-file RELEASE.md
