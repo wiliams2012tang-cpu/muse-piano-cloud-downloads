@@ -1,0 +1,21 @@
+name: Publish English piano cloud rerun
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: piano-english-v1.1.0
+          persist-credentials: false
+      - shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat parts/part-* > Muse-Piano-Cloud-EN.zip
+          sha256sum --check SHA256SUMS
+          gh release create v1.1.0-en Muse-Piano-Cloud-EN.zip SHA256SUMS --repo "$GITHUB_REPOSITORY" --target main --title 'Muse Agent Studio Piano Cloud Test | English Rerun' --notes-file RELEASE.md
