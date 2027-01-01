@@ -1,0 +1,42 @@
+name: Publish music agent studio
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        required: true
+        type: string
+      digest:
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency: studio-${{ inputs.tag }}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: studio-${{ inputs.tag }}
+          persist-credentials: false
+      - shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          DIGEST: ${{ inputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]]
+          [[ "$DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          name="music-agent-studio-$TAG.zip"
+          cat parts/part-* > "$name"
+          echo "$DIGEST  $name" > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          unzip -tq "$name"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target main --draft --title "music agent studio $TAG" --notes-file RELEASE.md
+          fi
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
+          gh release upload "$TAG" "$name" SHA256SUMS --clobber
+          gh release edit "$TAG" --draft=false --latest=false
